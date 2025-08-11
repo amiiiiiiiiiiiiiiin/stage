@@ -25,6 +25,10 @@ class Materiel(models.Model):
     photo = models.ImageField(upload_to='photos_materiel/', null=True, blank=True, help_text="Photo du matériel (JPG, PNG)")
     garantie = models.FileField(upload_to='garanties/', null=True, blank=True, help_text="Garantie ou contrat de maintenance (PDF)")
 
+    # prédiction
+    risque_panne = models.FloatField(null=True, blank=True)
+    date_prochaine_maintenance = models.DateField(null=True, blank=True)
+
     def __str__(self):
         return f"{self.type} - {self.numero_serie}"
 
