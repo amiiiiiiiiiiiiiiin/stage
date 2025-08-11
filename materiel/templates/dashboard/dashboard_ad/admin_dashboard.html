@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">🎛️ Tableau de bord de l'Administrateur</h2>
+
+    <!-- Première rangée -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <a href="{% url 'liste_sites' %}" class="text-decoration-none">
+                <div class="card text-white bg-primary shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-building"></i> Sites</h5>
+                        <p class="card-text">{{ nb_sites }} site(s)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'liste_utilisateurs' %}" class="text-decoration-none">
+                <div class="card text-white bg-success shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-people"></i> Personnels</h5>
+                        <p class="card-text">{{ nb_personnels }} utilisateur(s)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'liste_materiels' %}" class="text-decoration-none">
+                <div class="card text-white bg-info shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-laptop"></i> Matériels</h5>
+                        <p class="card-text">{{ nb_materiels }} matériel(s)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Deuxième rangée -->
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <a href="{% url 'liste_affectations' %}" class="text-decoration-none">
+                <div class="card text-white bg-warning shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-arrow-left-right"></i> Affectations</h5>
+                        <p class="card-text">{{ nb_affectations }} affectation(s)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card text-white bg-danger shadow h-100">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-exclamation-triangle"></i> Alertes</h5>
+                    <p class="card-text">{{ nb_alertes }} alerte(s)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'lister_les_pannes' %}" class="text-decoration-none">
+                <div class="card text-white bg-dark shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-tools"></i> Pannes</h5>
+                        <p class="card-text">{{ nb_pannes }} panne(s)</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Troisième rangée -->
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <a href="{% url 'liste_demandes_materiel' %}" class="text-decoration-none">
+                <div class="card text-white bg-secondary shadow h-100 hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-envelope-open"></i> Demandes de matériel</h5>
+                        <p class="card-text">{{ nb_demandes_en_attente }} demande(s) en attente</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Alertes récentes -->
+    <h4 class="mt-5"><i class="bi bi-bell"></i> Alertes récentes</h4>
+    <ul class="list-group mb-4">
+        {% for alerte in alertes %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><strong>{{ alerte.type_alerte|title }}</strong> – {{ alerte.message }}</span>
+                <span class="badge bg-secondary">{{ alerte.date_creation }}</span>
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">Aucune alerte récente</li>
+        {% endfor %}
+    </ul>
+
+    <!-- Boutons d'ajout -->
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a href="{% url 'ajouter_site' %}" class="btn btn-outline-primary">
+            <i class="bi bi-plus-circle"></i> Ajouter un site
+        </a>
+        <a href="{% url 'ajouter_utilisateur' %}" class="btn btn-outline-success">
+            <i class="bi bi-plus-circle"></i> Ajouter un utilisateur
+        </a>
+        <a href="{% url 'ajouter_materiel' %}" class="btn btn-outline-info">
+            <i class="bi bi-plus-circle"></i> Ajouter un matériel
+        </a>
+        <a href="{% url 'ajouter_affectation' %}" class="btn btn-outline-warning">
+            <i class="bi bi-plus-circle"></i> Ajouter une affectation
+        </a>
+    </div>
+</div>
+
+<!-- Effet hover -->
+<style>
+    .hover-card:hover {
+        transform: scale(1.02);
+        transition: 0.3s ease-in-out;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+</style>
+{% endblock %}

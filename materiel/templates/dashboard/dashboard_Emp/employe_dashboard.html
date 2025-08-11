@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Espace Employé{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex align-items-center mb-4">
+        <img src="{% static 'admin-interface/logo/logo.png' %}" alt="Logo Amendis" style="height: 60px; margin-right: 20px;">
+        <h2 class="mb-0">Espace Employé</h2>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="employeTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="infos-tab" data-bs-toggle="tab" data-bs-target="#infos" type="button" role="tab">Informations personnelles</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="materiels-tab" data-bs-toggle="tab" data-bs-target="#materiels" type="button" role="tab">Matériels affectés</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="panne-tab" data-bs-toggle="tab" data-bs-target="#panne" type="button" role="tab">Déclarer une panne</button>
+        </li>
+        <li class="nav-item" role="presentation">
+           <button class="nav-link" id="notif-tab" data-bs-toggle="tab" data-bs-target="#notif" type="button" role="tab">
+    🔔 Notifications
+    {% if notifications_non_lues > 0 %}
+        <span class="badge bg-danger">{{ notifications_non_lues }}</span>
+    {% endif %}
+</button>
+
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="demande-tab" data-bs-toggle="tab" data-bs-target="#demande" type="button" role="tab">Demande matériel</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab">Statistiques</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="changements-tab" data-bs-toggle="tab" data-bs-target="#changements" type="button" role="tab">Historique changements</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="journal-tab" data-bs-toggle="tab" data-bs-target="#journal" type="button" role="tab">Journal d'activité</button>
+        </li>
+    </ul>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const notifTab = document.querySelector('#notif-tab');
+    notifTab.addEventListener('click', function () {
+        fetch("{% url 'marquer_notifications_lues' %}", {
+            method: "POST",
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        }).then(response => {
+            if (response.ok) {
+                const badge = notifTab.querySelector('.badge');
+                if (badge) badge.remove();  // Cache le badge rouge
+            }
+        });
+    });
+});
+</script>
+
+    <div class="tab-content" id="employeTabsContent">
+        <!-- Infos personnelles -->
+        <div class="tab-pane fade show active" id="infos" role="tabpanel">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white"><i class="bi bi-person-circle me-2"></i>Informations personnelles</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nom et prénom</dt>
+                        <dd class="col-sm-8">{{ personnel.user.last_name }} {{ personnel.user.first_name }}</dd>
+                        <dt class="col-sm-4">Matricule</dt>
+                        <dd class="col-sm-8">{{ personnel.matricule }}</dd>
+                        <dt class="col-sm-4">Poste</dt>
+                        <dd class="col-sm-8">{{ personnel.poste }}</dd>
+                        <dt class="col-sm-4">Département</dt>
+                        <dd class="col-sm-8">{{ personnel.service }}</dd>
+                        <dt class="col-sm-4">Email professionnel</dt>
+                        <dd class="col-sm-8">{{ personnel.user.email }}</dd>
+                        <dt class="col-sm-4">Téléphone</dt>
+                        <dd class="col-sm-8">{{ personnel.telephone }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matériels affectés -->
+        <div class="tab-pane fade" id="materiels" role="tabpanel">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-info text-white"><i class="bi bi-laptop me-2"></i>Matériels affectés</div>
+                <div class="card-body">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nom du matériel</th>
+                                <th>Numéro de série</th>
+                                <th>Date d'affectation</th>
+                                <th>État</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for aff in affectations %}
+                            <tr>
+                                <td>{{ aff.materiel.type }} {{ aff.materiel.modele }}</td>
+                                <td>{{ aff.materiel.numero_serie }}</td>
+                                <td>{{ aff.date_debut|date:'d/m/Y' }}</td>
+                                <td>{{ aff.materiel.etat }}</td>
+                                <td><a href="{% url 'materiel_detail' aff.materiel.pk %}" class="btn btn-sm btn-outline-primary">Voir détails</a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">Aucun matériel affecté.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Déclarer une panne -->
+        <div class="tab-pane fade" id="panne" role="tabpanel">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-warning text-dark"><i class="bi bi-exclamation-triangle me-2"></i>Déclarer une panne</div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'declarer_panne' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="materiel" class="form-label">Matériel concerné</label>
+                            <select name="materiel" id="materiel" class="form-select" required>
+                                <option value="" disabled selected>-- Sélectionnez un matériel --</option>
+                                {% for aff in affectations %}
+                                    <option value="{{ aff.materiel.id }}">{{ aff.materiel.type }} {{ aff.materiel.modele }} ({{ aff.materiel.numero_serie }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description de la panne</label>
+                            <textarea name="description" id="description" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-warning">Soumettre la panne</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onglet Notifications -->
+        <div class="tab-pane fade" id="notif" role="tabpanel">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light"><i class="bi bi-bell me-2"></i> Notifications récentes</div>
+                <div class="card-body">
+                    {% if notifications %}
+                        <ul class="list-group">
+                            {% for notif in notifications %}
+                                <li class="list-group-item {% if not notif.lu %}fw-bold{% endif %}">
+                                    {{ notif.message }}
+                                    <br>
+                                   <small class="text-muted">{{ notif.created_at|date:"d/m/Y H:i" }}</small>
+
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="alert alert-info">Aucune notification.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Autres onglets (vides pour l’instant) -->
+<div class="tab-pane fade" id="demande" role="tabpanel">
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-secondary text-white">📩 Faire une demande de matériel</div>
+        <div class="card-body">
+            <form method="post" action="{% url 'faire_demande_materiel' %}">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+            </form>
+        </div>
+    </div>
+</div>
+ <div class="tab-pane fade" id="stats" role="tabpanel"><div class="alert alert-secondary">À venir…</div></div>
+        <div class="tab-pane fade" id="changements" role="tabpanel"><div class="alert alert-secondary">À venir…</div></div>
+        <div class="tab-pane fade" id="journal" role="tabpanel"><div class="alert alert-secondary">À venir…</div></div>
+    </div>
+</div>
+{% endblock %}

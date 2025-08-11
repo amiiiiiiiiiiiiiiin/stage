@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+  <h2>Nouvelle Affectation</h2>
+  <form method="get" class="mb-3">
+    <label for="site">Filtrer par site :</label>
+    <select name="site" id="site" class="form-select" style="max-width: 300px; display: inline-block;">
+      <option value="">Tous les sites</option>
+      {% for site in sites %}
+        <option value="{{ site.id }}" {% if site.id|stringformat:'s' == selected_site %}selected{% endif %}>{{ site.nom }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary ms-2">Filtrer</button>
+  </form>
+  <a href="{% url 'importer_affectation' %}" class="btn btn-outline-success mb-3">Importer depuis Excel</a>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Affecter</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+    <div class="card-body">
+      <h4 class="mb-4">Nouvelle Affectation</h4>
+      
+      <!-- Filtre de site (extérieur au formulaire mais synchronisé via JS) -->
+      <div class="mb-3">
+        <label for="site-filter" class="form-label">Filtrer par site</label>
+        <select id="site-filter" name="site-select" class="form-select">
+          <option value="">Sélectionnez un site</option>
+          {% for site in sites %}
+            <option value="{{ site.id }}">{{ site.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Formulaire d'affectation -->
+      <form method="post" id="affectation-form" class="d-none">
+        {% csrf_token %}
+
+        <!-- Champ caché pour envoyer l'ID du site en POST -->
+        <input type="hidden" name="site" id="site-hidden" />
+
+        <div class="mb-3">
+          <label for="id_personnel" class="form-label">Personnel</label>
+          {{ form.personnel|add_class:'form-select' }}
+        </div>
+        <div class="mb-3">
+          <label for="id_materiel" class="form-label">Matériel</label>
+          {{ form.materiel|add_class:'form-select' }}
+        </div>
+        <div class="mb-3">
+          <label for="id_date_debut" class="form-label">Date de début</label>
+          {{ form.date_debut|add_class:'form-control' }}
+        </div>
+        <div class="mb-3">
+          <label for="id_date_fin" class="form-label">Date de fin</label>
+          {{ form.date_fin|add_class:'form-control' }}
+        </div>
+        <div class="mb-3">
+          <label for="id_statut" class="form-label">Statut</label>
+          {{ form.statut|add_class:'form-select' }}
+        </div>
+        <button type="submit" class="btn btn-success w-100">Affecter</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('site-filter').addEventListener('change', function() {
+    const siteId = this.value;
+    const form = document.getElementById('affectation-form');
+    const hiddenInput = document.getElementById('site-hidden');
+
+    hiddenInput.value = siteId;
+
+    if (siteId) {
+        form.classList.remove('d-none');
+
+        // Remplir le champ Personnel
+        fetch(`/api/personnel-par-site/${siteId}/`)
+            .then(response => response.json())
+            .then(data => {
+                const personnelSelect = document.getElementById('id_personnel');
+                personnelSelect.innerHTML = '<option value="">---------</option>';
+                data.forEach(personnel => {
+                    personnelSelect.innerHTML += `<option value="${personnel.id}">${personnel.nom}</option>`;
+                });
+            });
+
+        // Remplir le champ Matériel
+        fetch(`/api/materiel-disponible-par-site/${siteId}/`)
+            .then(response => response.json())
+            .then(data => {
+                const materielSelect = document.getElementById('id_materiel');
+                materielSelect.innerHTML = '<option value="">---------</option>';
+                data.forEach(materiel => {
+                    materielSelect.innerHTML += `<option value="${materiel.id}">${materiel.nom}</option>`;
+                });
+            });
+
+    } else {
+        form.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

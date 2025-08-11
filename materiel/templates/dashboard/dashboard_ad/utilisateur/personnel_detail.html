@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row">
+
+                <!-- Photo à gauche -->
+                <div class="col-md-3 text-center">
+                    {% if personnel.photo %}
+                        <img src="{{ personnel.photo.url }}" class="img-fluid rounded-circle mb-3" style="max-width: 150px;" alt="Photo de {{ personnel.user.username }}">
+                    {% else %}
+                        <img src="{% static 'images/default-user.png' %}" class="img-fluid rounded-circle mb-3" style="max-width: 150px;" alt="Photo par défaut">
+                    {% endif %}
+                </div>
+
+                <!-- Infos à droite -->
+                <div class="col-md-9">
+                    <h3 class="mb-3">{{ personnel.user.last_name }} {{ personnel.user.first_name }}</h3>
+                    <p><strong>Nom d'utilisateur :</strong> {{ personnel.user.username }}</p>
+                    <p><strong>Email :</strong> {{ personnel.user.email }}</p>
+                    <p><strong>Téléphone :</strong> {{ personnel.telephone }}</p>
+                    <p><strong>CIN :</strong> {{ personnel.cin }}</p>
+                    <p><strong>Rôle :</strong> {{ personnel.role }}</p>
+                    <p><strong>Poste :</strong> {{ personnel.poste }}</p>
+                    <p><strong>Responsabilité :</strong> {{ personnel.responsabilite }}</p>
+                    <p><strong>Direction :</strong> {{ personnel.direction }}</p>
+                    <p><strong>Service :</strong> {{ personnel.service }}</p>
+                    <p><strong>Site :</strong> {{ personnel.site.nom }}</p>
+                  <td>
+                  <a href="{% url 'modifier_utilisateur' personnel.user.id %}" class="btn btn-sm btn-warning">Modifier</a>
+                  <a href="{% url 'supprimer_utilisateur' personnel.user.id %}" class="btn btn-sm btn-danger">Supprimer</a>
+                  <a href="{% url 'renvoyer_mot_de_passe' personnel.user.id %}" class="btn btn-sm btn-primary">Renvoyer mot de passe</a>
+
+                  </td>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Matériels affectés -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">Matériels affectés</h5>
+        </div>
+        <div class="card-body">
+            {% if affectations %}
+                <ul class="list-group">
+                    {% for aff in affectations %}
+                        <li class="list-group-item">
+                            {{ aff.materiel.type }} – {{ aff.materiel.numero_serie }}
+                            ({{ aff.date_debut }} → {{ aff.date_fin|default:"En cours" }})
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Aucun matériel affecté.</p>
+    
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

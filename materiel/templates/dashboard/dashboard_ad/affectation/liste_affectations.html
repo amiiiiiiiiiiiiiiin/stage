@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Liste des Affectations{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Affectations</h2>
+    
+    <form method="get" class="mb-3 d-flex flex-wrap align-items-center">
+        <input type="text" name="search" class="form-control me-2 mb-2" placeholder="Rechercher (employé, matériel...)" value="{{ request.GET.search|default:'' }}" style="max-width: 300px;">
+        
+        <select name="site" class="form-select me-2 mb-2" style="max-width: 200px;">
+            <option value="">Tous les sites</option>
+            {% for site in sites %}
+            <option value="{{ site.id }}" {% if request.GET.site == site.id|stringformat:"s" %}selected{% endif %}>{{ site.nom }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="statut" class="form-select me-2 mb-2" style="max-width: 200px;">
+            <option value="">Tous les statuts</option>
+            <option value="active" {% if request.GET.statut == 'active' %}selected{% endif %}>Active</option>
+            <option value="terminée" {% if request.GET.statut == 'terminée' %}selected{% endif %}>Terminée</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary mb-2">Rechercher</button>
+    </form>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Matériel</th>
+                <th>Personnel</th>
+                <th>Début</th>
+                <th>Fin</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for aff in affectations %}
+            <tr>
+                <td>{{ aff.materiel }}</td>
+                <td>{{ aff.personnel }}</td>
+                <td>{{ aff.date_debut }}</td>
+                <td>{{ aff.date_fin|default:"-" }}</td>
+                <td>{{ aff.statut }}</td>
+                <td>
+                    <a href="{% url 'modifier_affectation' aff.pk %}" class="btn btn-sm btn-warning">✏️</a>
+                    <a href="{% url 'supprimer_affectation' aff.pk %}" class="btn btn-sm btn-danger">🗑️</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">Aucune affectation trouvée.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

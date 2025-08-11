@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Détails du site{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="card-title text-primary mb-3">🏢 {{ site.nom }}</h2>
+            <p><strong>📍 Adresse :</strong> {{ site.adresse }}</p>
+        </div>
+    </div>
+
+    <!-- Personnel affecté -->
+    <div class="card mt-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">👥 Personnel affecté</h5>
+        </div>
+        <div class="card-body">
+            {% if personnels %}
+                <ul class="list-group list-group-flush">
+                    {% for pers in personnels %}
+                        <li class="list-group-item">
+                            <a href="{% url 'personnel_detail' pers.pk %}" class="text-decoration-none">
+                                {{ pers.user.get_full_name|default:pers.user.username }} – {{ pers.poste }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">Aucun personnel affecté.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Matériels du site -->
+    <div class="card mt-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">💻 Matériels présents</h5>
+        </div>
+        <div class="card-body">
+            {% if materiels %}
+                <ul class="list-group list-group-flush">
+                    {% for mat in materiels %}
+                        <li class="list-group-item">
+                            {{ mat.type }} – <strong>{{ mat.numero_serie }}</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">Aucun matériel pour ce site.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 12px;
+    }
+    .card h5 {
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

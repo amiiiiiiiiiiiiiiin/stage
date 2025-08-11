@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Modifier Site{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Modifier le Site</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="id_nom" class="form-label">Nom</label>
+            {{ form.nom|add_class:"form-control" }}
+        </div>
+        <div class="mb-3">
+            <label for="id_adresse" class="form-label">Adresse</label>
+            {{ form.adresse|add_class:"form-control" }}
+        </div>
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a href="{% url 'liste_sites' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

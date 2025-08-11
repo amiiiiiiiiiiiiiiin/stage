@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Mot de passe changé{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Mot de passe changé avec succès !</h2>
+    <a href="{% url 'login' %}" class="btn btn-primary">Se reconnecter</a>
+</div>
+{% endblock %}

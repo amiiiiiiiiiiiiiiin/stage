@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Détail du Matériel{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 700px;">
+        <div class="card-header bg-info text-white d-flex align-items-center">
+            <span class="me-2"><i class="bi bi-info-circle"></i></span>
+            <h4 class="mb-0">Détail du matériel</h4>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-4">Numéro de série</dt>
+                <dd class="col-sm-8">{{ materiel.numero_serie }}</dd>
+                <dt class="col-sm-4">Type</dt>
+                <dd class="col-sm-8">{{ materiel.type }}</dd>
+                <dt class="col-sm-4">Modèle</dt>
+                <dd class="col-sm-8">{{ materiel.modele }}</dd>
+                <dt class="col-sm-4">État</dt>
+                <dd class="col-sm-8">{{ materiel.etat }}</dd>
+                <dt class="col-sm-4">Date d'acquisition</dt>
+                <dd class="col-sm-8">{{ materiel.date_acquisition|date:'d/m/Y' }}</dd>
+                <dt class="col-sm-4">Site</dt>
+                <dd class="col-sm-8">{{ materiel.site.nom|default:'N/A' }}</dd>
+                <dt class="col-sm-4">Facture d'achat</dt>
+                <dd class="col-sm-8">
+                    {% if materiel.facture_achat %}
+                        <a href="{{ materiel.facture_achat.url }}" target="_blank">Télécharger</a>
+                    {% else %}<span class="text-muted">Aucune</span>{% endif %}
+                </dd>
+                <dt class="col-sm-4">Fiche technique</dt>
+                <dd class="col-sm-8">
+                    {% if materiel.fiche_technique %}
+                        <a href="{{ materiel.fiche_technique.url }}" target="_blank">Télécharger</a>
+                    {% else %}<span class="text-muted">Aucune</span>{% endif %}
+                </dd>
+                <dt class="col-sm-4">Manuel d'utilisation</dt>
+                <dd class="col-sm-8">
+                    {% if materiel.manuel_utilisation %}
+                        <a href="{{ materiel.manuel_utilisation.url }}" target="_blank">Télécharger</a>
+                    {% else %}<span class="text-muted">Aucun</span>{% endif %}
+                </dd>
+                <dt class="col-sm-4">Photo du matériel</dt>
+                <dd class="col-sm-8">
+                    {% if materiel.photo %}
+                        <img src="{{ materiel.photo.url }}" alt="Photo" style="max-width:120px;max-height:120px;">
+                    {% else %}<span class="text-muted">Aucune</span>{% endif %}
+                </dd>
+                <dt class="col-sm-4">Garantie / Contrat de maintenance</dt>
+                <dd class="col-sm-8">
+                    {% if materiel.garantie %}
+                        <a href="{{ materiel.garantie.url }}" target="_blank">Télécharger</a>
+                    {% else %}<span class="text-muted">Aucune</span>{% endif %}
+                </dd>
+            </dl>
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{% url 'modifier_materiel' materiel.pk %}" class="btn btn-warning me-2">Modifier</a>
+                <a href="{% url 'liste_materiels' %}" class="btn btn-secondary">Retour à la liste</a>
+            </div>
+            <h5 class="mt-4">Affectations</h5>
+            <table class="table table-bordered table-sm mt-2">
+                <thead>
+                    <tr>
+                        <th>Personnel</th>
+                        <th>Date début</th>
+                        <th>Date fin</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aff in affectations %}
+                    <tr>
+                        <td>{{ aff.personnel.user.get_full_name }} ({{ aff.personnel.matricule }})</td>
+                        <td>{{ aff.date_debut|date:'d/m/Y' }}</td>
+                        <td>{% if aff.date_fin %}{{ aff.date_fin|date:'d/m/Y' }}{% else %}<span class="text-success">En cours</span>{% endif %}</td>
+                        <td>{{ aff.statut }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">Aucune affectation trouvée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %} 

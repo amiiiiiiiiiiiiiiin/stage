@@ -1,0 +1,16 @@
+{% for demande in demandes %}
+<tr>
+    <td>{{ demande.user.get_full_name}}</td>
+    <td>{{ demande.type_materiel }}</td>
+    <td>{{ demande.justification }}</td>
+    <td>{{ demande.date_demande|date:"d/m/Y H:i" }}</td>
+    <td>
+        {% if demande.statut == "en_attente" %}
+            <a href="{% url 'traiter_demande' demande.id 'accepter' %}" class="btn btn-success btn-sm">Accepter</a>
+            <a href="{% url 'traiter_demande' demande.id 'refuser' %}" class="btn btn-danger btn-sm">Refuser</a>
+        {% else %}
+            {{ demande.statut|capfirst }}
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}

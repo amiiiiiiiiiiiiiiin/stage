@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Liste des Matériels{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Liste des matériels</h3>
+    <form method="get" class="mb-3 d-flex flex-wrap align-items-center">
+        <input type="text" name="search" class="form-control me-2 mb-2" placeholder="Rechercher (série, type, modèle...)" value="{{ request.GET.search|default:'' }}" style="max-width: 300px;">
+        <select name="site" class="form-select me-2 mb-2" style="max-width: 200px;">
+            <option value="">Tous les sites</option>
+            {% for site in sites %}
+            <option value="{{ site.id }}" {% if request.GET.site == site.id|stringformat:"s" %}selected{% endif %}>{{ site.nom }}</option>
+            {% endfor %}
+        </select>
+        <select name="etat" class="form-select me-2 mb-2" style="max-width: 200px;">
+            <option value="">Tous les états</option>
+            {% for etat_val, etat_label in etats %}
+            <option value="{{ etat_val }}" {% if request.GET.etat == etat_val %}selected{% endif %}>{{ etat_label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary mb-2">Rechercher</button>
+    </form>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Numéro de série</th>
+                <th>Type</th>
+                <th>Modèle</th>
+                <th>État</th>
+                <th>Site</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for materiel in materiels %}
+            <tr>
+                <td>{{ materiel.numero_serie }}</td>
+                <td>{{ materiel.type }}</td>
+                <td>{{ materiel.modele }}</td>
+                <td>{{ materiel.etat }}</td>
+                <td>{{ materiel.site.nom|default:"N/A" }}</td>
+                <td>
+                    <a href="{% url 'materiel_detail' materiel.pk %}" class="btn btn-sm btn-info">Détail</a>
+                    <a href="{% url 'modifier_materiel' materiel.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+                    <a href="{% url 'supprimer_materiel' materiel.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">Aucun matériel trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

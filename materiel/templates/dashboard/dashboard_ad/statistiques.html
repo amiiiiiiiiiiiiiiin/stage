@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Statistiques Admin{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">📊 Statistiques - Administrateur</h2>
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label for="type" class="form-label">Type de statistique</label>
+            <select name="type" id="type" class="form-select">
+                <option value="materiel" {% if type_stat == 'materiel' %}selected{% endif %}>Matériels</option>
+                <option value="utilisateur" {% if type_stat == 'utilisateur' %}selected{% endif %}>Utilisateurs</option>
+                <option value="demande" {% if type_stat == 'demande' %}selected{% endif %}>Demandes de matériel</option>
+                <option value="panne" {% if type_stat == 'panne' %}selected{% endif %}>Pannes</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="critere" class="form-label">Grouper par</label>
+            <select name="critere" id="critere" class="form-select">
+                <option value="site" {% if critere == 'site' %}selected{% endif %}>Site</option>
+                <option value="utilisateur" {% if critere == 'utilisateur' %}selected{% endif %}>Utilisateur</option>
+                <option value="statut" {% if critere == 'statut' %}selected{% endif %}>Statut (pour demandes)</option>
+                <option value="materiel" {% if critere == 'materiel' %}selected{% endif %}>Matériel (pour pannes)</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Afficher</button>
+        </div>
+    </form>
+    {% if image_base64 %}
+        <h4>{{ titre }}</h4>
+        <img src="data:image/png;base64,{{ image_base64 }}" alt="Graphique statistique" class="img-fluid mb-4"/>
+    {% else %}
+        <div class="alert alert-info">Aucune donnée à afficher pour ce choix.</div>
+    {% endif %}
+</div>
+{% endblock %}

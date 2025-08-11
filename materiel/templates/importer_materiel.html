@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Importer materiel{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Importer des materiels depuis un fichier Excel</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="fichier_excel" accept=".xlsx, .xls" class="form-control mb-3">
+        <button type="submit" class="btn btn-primary">Importer</button>
+    </form>
+</div>
+{% endblock %}

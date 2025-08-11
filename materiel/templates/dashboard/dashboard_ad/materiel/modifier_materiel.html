@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Modifier Matériel{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+            <span class="me-2"><i class="bi bi-pencil-square"></i></span>
+            <h4 class="mb-0">Modifier le matériel</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {{ form.numero_serie.label_tag }} {{ form.numero_serie }}
+                {{ form.type.label_tag }} {{ form.type }}
+                {{ form.modele.label_tag }} {{ form.modele }}
+                {{ form.etat.label_tag }} {{ form.etat }}
+                {{ form.date_acquisition.label_tag }} {{ form.date_acquisition }}
+                {{ form.site.label_tag }} {{ form.site }}
+                <hr>
+                <label>Facture d'achat :</label>
+                {% if form.instance.facture_achat %}
+                    <a href="{{ form.instance.facture_achat.url }}" target="_blank">Voir le fichier actuel</a><br>
+                {% endif %}
+                {{ form.facture_achat }}
+                <br>
+                <label>Fiche technique :</label>
+                {% if form.instance.fiche_technique %}
+                    <a href="{{ form.instance.fiche_technique.url }}" target="_blank">Voir le fichier actuel</a><br>
+                {% endif %}
+                {{ form.fiche_technique }}
+                <br>
+                <label>Manuel d'utilisation :</label>
+                {% if form.instance.manuel_utilisation %}
+                    <a href="{{ form.instance.manuel_utilisation.url }}" target="_blank">Voir le fichier actuel</a><br>
+                {% endif %}
+                {{ form.manuel_utilisation }}
+                <br>
+                <label>Photo du matériel :</label>
+                {% if form.instance.photo %}
+                    <img src="{{ form.instance.photo.url }}" alt="Photo" style="max-width:120px;max-height:120px;" class="mb-2"><br>
+                {% endif %}
+                {{ form.photo }}
+                <br>
+                <label>Garantie ou contrat de maintenance :</label>
+                {% if form.instance.garantie %}
+                    <a href="{{ form.instance.garantie.url }}" target="_blank">Voir le fichier actuel</a><br>
+                {% endif %}
+                {{ form.garantie }}
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'liste_materiels' %}" class="btn btn-secondary">Retour</a>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block title %}Ajouter un utilisateur{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Ajouter un utilisateur</h2>
+
+    <a href="{% url 'importer_utilisateur' %}" class="btn btn-outline-success mb-3">Importer depuis Excel</a>
+
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <ul>
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li><strong>{{ field.label }} :</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if mot_de_passe_genere %}
+        <div class="alert alert-info">
+            ✅ <strong>Mot de passe généré :</strong> {{ mot_de_passe_genere }}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Infos utilisateur -->
+        <div class="mb-3">
+            <label>Nom</label>
+            {{ form.last_name|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Prénom</label>
+            {{ form.first_name|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Matricule</label>
+            {{ form.matricule|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Adresse email</label>
+            {{ form.email|add_class:"form-control" }}
+        </div>
+
+        <!-- Détails professionnels -->
+        <div class="mb-3">
+            <label>Rôle</label>
+            {{ form.role|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Poste</label>
+            {{ form.poste|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Site</label>
+            {{ form.site|add_class:"form-control" }}
+        </div>
+
+        <!-- Informations supplémentaires -->
+        <div class="mb-3">
+            <label>CIN</label>
+            {{ form.cin|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Téléphone</label>
+            {{ form.telephone|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Direction</label>
+            {{ form.direction|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Service</label>
+            {{ form.service|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Responsabilité</label>
+            {{ form.responsabilite|add_class:"form-control" }}
+        </div>
+
+        <div class="mb-3">
+            <label>Photo de profil</label>
+            {{ form.photo|add_class:"form-control" }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Créer l'utilisateur</button>
+    </form>
+</div>
+
+<style>
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+</style>
+{% endblock %}

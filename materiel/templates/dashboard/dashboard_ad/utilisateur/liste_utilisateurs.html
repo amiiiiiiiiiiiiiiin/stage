@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Liste des utilisateurs</h3>
+    <form method="get" class="mb-3 d-flex flex-wrap align-items-center">
+        <input type="text" name="search" class="form-control me-2 mb-2" placeholder="Rechercher (nom, prénom, matricule, email...)" value="{{ request.GET.search|default:'' }}" style="max-width: 300px;">
+        <select name="role" class="form-select me-2 mb-2" style="max-width: 200px;">
+            <option value="">Tous les rôles</option>
+            <option value="admin" {% if request.GET.role == 'admin' %}selected{% endif %}>Administrateur</option>
+            <option value="technicien" {% if request.GET.role == 'technicien' %}selected{% endif %}>Technicien</option>
+            <option value="employe" {% if request.GET.role == 'employe' %}selected{% endif %}>Employé</option>
+        </select>
+        <div class="col-md-auto">
+            <select name="site" class="form-select">
+                <option value="">🏢 Tous les sites</option>
+                {% for site in sites %}
+                    <option value="{{ site.id }}" {% if request.GET.site == site.id|stringformat:"s" %}selected{% endif %}>
+                        {{ site.nom }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary mb-2">Rechercher</button>
+    </form>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Matricule</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Poste</th>
+                <th>Site</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in utilisateurs %}
+            <tr>
+                <td>{{ u.user.last_name }}</td>
+                <td>{{ u.user.first_name }}</td>
+                <td>{{ u.matricule }}</td>
+                <td>{{ u.user.email }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ u.poste }}</td>
+                <td>{{ u.site.nom }}</td>
+                <td>
+                    <a href="{% url 'modifier_utilisateur' u.user.id %}" class="btn btn-sm btn-warning">Modifier</a>
+                    <a href="{% url 'supprimer_utilisateur' u.user.id %}" class="btn btn-sm btn-danger">Supprimer</a>
+                    <a href="{% url 'personnel_detail' u.id %}" class="btn btn-sm btn-info">Détail</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
